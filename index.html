@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Программа развития внука</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    text-align: center;
+    padding: 24px 16px 16px;
+  }
+  header h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  header p { opacity: 0.85; font-size: 0.9rem; }
+
+  .tabs {
+    display: flex;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 70px;
+    padding: 14px 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 0.75rem;
+    color: #666;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn.active { color: #667eea; border-bottom-color: #667eea; font-weight: 600; }
+  .tab-btn:hover { background: #f8f0ff; }
+
+  .content { max-width: 760px; margin: 0 auto; padding: 20px 16px; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card h2 { font-size: 1.1rem; margin-bottom: 16px; color: #333; }
+  .card h3 { font-size: 0.95rem; margin-bottom: 12px; color: #555; }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .metric { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 10px; padding: 16px; text-align: center; }
+  .metric .num { font-size: 2rem; font-weight: 700; }
+  .metric .lbl { font-size: 0.75rem; opacity: 0.9; margin-top: 2px; }
+
+  .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .goal { background: #f8f0ff; border-left: 4px solid #667eea; border-radius: 8px; padding: 12px; font-size: 0.85rem; }
+  .goal strong { display: block; margin-bottom: 4px; color: #667eea; }
+
+  form label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: #555; font-weight: 500; }
+  form select, form input, form textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;
+    font-size: 0.9rem; margin-bottom: 12px; font-family: inherit;
+  }
+  form textarea { resize: vertical; min-height: 72px; }
+  form select:focus, form input:focus, form textarea:focus { outline: none; border-color: #667eea; }
+
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .checkbox-row input { width: auto; margin: 0; }
+  .checkbox-row label { margin: 0; font-size: 0.9rem; }
+
+  .btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white; border: none; border-radius: 8px;
+    padding: 11px 22px; cursor: pointer; font-size: 0.9rem; font-weight: 600;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-outline {
+    background: none; border: 2px solid #667eea; color: #667eea;
+    border-radius: 8px; padding: 9px 20px; cursor: pointer; font-size: 0.9rem; font-weight: 600;
+  }
+  .btn-outline:hover { background: #f8f0ff; }
+
+  .entries { margin-top: 16px; }
+  .entry {
+    border: 1px solid #eee; border-radius: 8px; padding: 12px; margin-bottom: 8px;
+    font-size: 0.85rem; position: relative;
+  }
+  .entry-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .badge {
+    background: #f0ebff; color: #667eea; padding: 2px 8px;
+    border-radius: 12px; font-size: 0.75rem; font-weight: 600;
+  }
+  .badge.achievement { background: #fff3cd; color: #856404; }
+  .entry-date { color: #aaa; font-size: 0.75rem; margin-left: auto; }
+  .entry-desc { color: #555; line-height: 1.4; }
+  .entry-del {
+    position: absolute; top: 8px; right: 8px;
+    background: none; border: none; color: #ccc; cursor: pointer; font-size: 1rem;
+  }
+  .entry-del:hover { color: #e55; }
+
+  .info-box {
+    background: #f8f0ff; border-radius: 10px; padding: 16px; margin-top: 16px;
+    font-size: 0.85rem; line-height: 1.6; color: #444;
+  }
+  .info-box h3 { color: #667eea; margin-bottom: 8px; }
+  .info-box ul { padding-left: 18px; }
+
+  .age-block { margin-bottom: 12px; }
+  .age-block strong { color: #667eea; }
+
+  .schedule-day { border-left: 3px solid #667eea; padding-left: 12px; margin-bottom: 8px; font-size: 0.85rem; }
+  .schedule-day span { color: #667eea; font-weight: 600; }
+
+  .report-card {
+    border: 1px solid #e0d7f7; border-radius: 10px; padding: 16px; margin-bottom: 12px;
+  }
+  .report-card h3 { color: #667eea; margin-bottom: 10px; }
+  .report-stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+  .report-stat { font-size: 0.85rem; }
+  .report-stat strong { color: #667eea; }
+
+  .empty { text-align: center; color: #bbb; padding: 24px; font-size: 0.9rem; }
+
+  .book-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px;
+    border: 1px solid #eee; border-radius: 8px; margin-bottom: 8px;
+  }
+  .book-status { font-size: 1.2rem; }
+  .book-info { flex: 1; }
+  .book-title { font-weight: 600; font-size: 0.9rem; }
+  .book-author { font-size: 0.8rem; color: #888; }
+  .book-badge { font-size: 0.72rem; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+  .status-reading { background: #d4edda; color: #155724; }
+  .status-completed { background: #cce5ff; color: #004085; }
+  .status-want { background: #fff3cd; color: #856404; }
+
+  @media (max-width: 480px) {
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .goals { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>👦 Программа развития внука</h1>
+  <p>От 6 до 16 лет · Физическое и ментальное развитие</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('dashboard')">📊 Панель</button>
+  <button class="tab-btn" onclick="showTab('mental')">🧠 Ум</button>
+  <button class="tab-btn" onclick="showTab('physical')">💪 Спорт</button>
+  <button class="tab-btn" onclick="showTab('books')">📚 Книги</button>
+  <button class="tab-btn" onclick="showTab('schedule')">📅 График</button>
+  <button class="tab-btn" onclick="showTab('reports')">📋 Отчёты</button>
+</div>
+
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="tab-panel active">
+    <div class="card">
+      <h2>📊 Обзор за текущий месяц</h2>
+      <div class="metrics">
+        <div class="metric">
+          <div class="num" id="dash-mental">0</div>
+          <div class="lbl">🧠 Умственных занятий</div>
+        </div>
+        <div class="metric">
+          <div class="num" id="dash-physical">0</div>
+          <div class="lbl">💪 Тренировок</div>
+        </div>
+        <div class="metric">
+          <div class="num" id="dash-books">0</div>
+          <div class="lbl">📚 Книг прочитано</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="createReport()">📋 Создать ежемесячный отчёт</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🎯 Цели на 10 лет (6–16 лет)</h2>
+      <div class="goals">
+        <div class="goal"><strong>🧠 Ментальное</strong>Развить образное мышление, любовь к чтению и грамотную речь</div>
+        <div class="goal"><strong>💪 Физическое</strong>Регулярный спорт 5 дней в неделю, здоровый образ жизни</div>
+        <div class="goal"><strong>💬 Коммуникация</strong>Умение выражать мысли, обсуждать книги и события</div>
+        <div class="goal"><strong>🎨 Творчество</strong>Рисование, создание историй, визуализация прочитанного</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>⚙️ Настройки</h2>
+      <label>Имя внука</label>
+      <input type="text" id="setting-name" placeholder="Имя" oninput="saveSettings()">
+      <label>Текущий возраст</label>
+      <input type="number" id="setting-age" min="6" max="16" placeholder="6" oninput="saveSettings()">
+    </div>
+  </div>
+
+  <!-- MENTAL -->
+  <div id="tab-mental" class="tab-panel">
+    <div class="card">
+      <h2>🧠 Добавить умственное занятие</h2>
+      <label>Вид деятельности</label>
+      <select id="mental-type">
+        <option value="📖 Чтение">📖 Чтение</option>
+        <option value="🎨 Визуализация/рисование">🎨 Визуализация/рисование</option>
+        <option value="💬 Обсуждение">💬 Обсуждение</option>
+        <option value="✏️ Письмо/рассказ">✏️ Письмо/рассказ</option>
+        <option value="🧩 Логические задачи">🧩 Логические задачи</option>
+      </select>
+      <label>Описание (что делали, что обсудили)</label>
+      <textarea id="mental-desc" placeholder="Прочитали главу из книги, нарисовали главного героя..."></textarea>
+      <div class="checkbox-row">
+        <input type="checkbox" id="mental-achievement">
+        <label for="mental-achievement">⭐ Это достижение (особый успех)</label>
+      </div>
+      <button class="btn" onclick="addMental()">+ Добавить запись</button>
+    </div>
+    <div class="card">
+      <h2>📝 Последние записи</h2>
+      <div id="mental-list"></div>
+    </div>
+    <div class="info-box">
+      <h3>📖 Стратегия развития интереса к чтению</h3>
+      <ul>
+        <li><strong>Визуализация:</strong> совместное чтение + рисование сцен из книги</li>
+        <li><strong>Театрализация:</strong> инсценировки сказок и историй</li>
+        <li><strong>Обсуждение:</strong> вопросы о персонажах и их мотивах</li>
+        <li><strong>Связь с жизнью:</strong> параллели между книгой и реальностью</li>
+        <li><strong>Награды:</strong> звёздочки, дневник прочитанного</li>
+        <li><strong>Аудиокниги:</strong> слушание в автомобиле, перед сном</li>
+      </ul>
+      <br>
+      <strong>Рекомендации по возрастам:</strong>
+      <div class="age-block" style="margin-top:8px">
+        <strong>6–8 лет:</strong> Сказки с картинками, простые рассказы<br>
+        <strong>8–10 лет:</strong> Приключения, фантастика с экранизациями<br>
+        <strong>10–13 лет:</strong> Классическая литература в адаптациях<br>
+        <strong>13–16 лет:</strong> Полная классика, собственный выбор
+      </div>
+    </div>
+  </div>
+
+  <!-- PHYSICAL -->
+  <div id="tab-physical" class="tab-panel">
+    <div class="card">
+      <h2>💪 Добавить тренировку</h2>
+      <label>Вид спорта</label>
+      <select id="sport-type">
+        <option value="⚽ Футбол">⚽ Футбол</option>
+        <option value="🏊 Плавание">🏊 Плавание</option>
+        <option value="🚴 Велосипед">🚴 Велосипед</option>
+        <option value="🏀 Баскетбол">🏀 Баскетбол</option>
+        <option value="🎾 Теннис">🎾 Теннис</option>
+        <option value="🤸 Гимнастика">🤸 Гимнастика</option>
+        <option value="🏃 Бег">🏃 Бег</option>
+        <option value="⚡ Другое">⚡ Другое</option>
+      </select>
+      <label>Продолжительность (минут)</label>
+      <input type="number" id="sport-duration" placeholder="60" min="1">
+      <label>Описание тренировки</label>
+      <textarea id="sport-desc" placeholder="Футбол во дворе, забил 3 гола, работали над ударами..."></textarea>
+      <button class="btn" onclick="addPhysical()">+ Добавить тренировку</button>
+    </div>
+    <div class="card">
+      <h2>📝 Последние тренировки</h2>
+      <div id="physical-list"></div>
+    </div>
+    <div class="info-box">
+      <h3>💪 Рекомендации по физической активности</h3>
+      <div class="age-block">
+        <strong>6–8 лет:</strong> 60 мин/день, разнообразные игры и виды спорта<br>
+        <strong>9–12 лет:</strong> 60 мин среднеинтенсивной активности + силовые 2×/нед<br>
+        <strong>13–16 лет:</strong> 60+ мин активности, командные виды, тренировки
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKS -->
+  <div id="tab-books" class="tab-panel">
+    <div class="card">
+      <h2>📚 Добавить книгу</h2>
+      <label>Название книги</label>
+      <input type="text" id="book-title" placeholder="Хоббит">
+      <label>Автор</label>
+      <input type="text" id="book-author" placeholder="Дж.Р.Р. Толкин">
+      <label>Статус</label>
+      <select id="book-status">
+        <option value="reading">📖 Читаю</option>
+        <option value="completed">✅ Прочитал</option>
+        <option value="want">🔖 Хочу прочитать</option>
+      </select>
+      <button class="btn" onclick="addBook()">+ Добавить книгу</button>
+    </div>
+    <div class="card">
+      <h2>📖 Библиотека</h2>
+      <div id="book-list"></div>
+    </div>
+    <div class="info-box">
+      <h3>📚 Рекомендуемые книги по возрастам</h3>
+      <div class="age-block">
+        <strong>6–8 лет:</strong> Винни-Пух (Милн), Малыш и Карлсон (Линдгрен), Сказки Пушкина, Буратино<br><br>
+        <strong>8–10 лет:</strong> Том Сойер (Твен), Трое из Простоквашино, Хоббит (Толкин), Маленький принц<br><br>
+        <strong>10–13 лет:</strong> Дети капитана Гранта (Верн), Приключения Шерлока Холмса, Война и мир (адаптация)<br><br>
+        <strong>13–16 лет:</strong> Война и мир (Толстой), Преступление и наказание, Граф Монте-Кристо, Мастер и Маргарита
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div id="tab-schedule" class="tab-panel">
+    <div class="card">
+      <h2>📅 Рекомендуемый распорядок дня (6–8 лет)</h2>
+      <div class="schedule-day"><span>7:00</span> — Пробуждение, завтрак</div>
+      <div class="schedule-day"><span>8:00–9:00</span> — Обучение / школа</div>
+      <div class="schedule-day"><span>15:00–16:00</span> — Физическая активность / спорт</div>
+      <div class="schedule-day"><span>17:00–17:30</span> — Совместное чтение</div>
+      <div class="schedule-day"><span>17:30–18:30</span> — Творчество / рисование / игры</div>
+      <div class="schedule-day"><span>19:00</span> — Ужин с семьёй</div>
+      <div class="schedule-day"><span>20:30–21:00</span> — Подготовка ко сну, сказка / чтение</div>
+    </div>
+    <div class="card">
+      <h2>🎯 Месячные цели</h2>
+      <div class="info-box" style="margin:0">
+        <ul>
+          <li>📚 Прочитать 2–3 книги</li>
+          <li>⚽ Спорт 5 дней в неделю</li>
+          <li>🎨 Рисование персонажей из книг 2 раза в неделю</li>
+          <li>💬 Обсуждение прочитанного каждый день</li>
+          <li>📝 Выучить 10 новых слов</li>
+          <li>✏️ Создать собственную историю (4–5 предложений)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div id="tab-reports" class="tab-panel">
+    <div class="card">
+      <h2>📋 Ежемесячные отчёты</h2>
+      <div id="reports-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Storage helpers ──────────────────────────────────────────────
+function load(key, def) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; }
+}
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+// ── Tab switching ────────────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'mental') renderMental();
+  if (id === 'physical') renderPhysical();
+  if (id === 'books') renderBooks();
+  if (id === 'reports') renderReports();
+}
+
+// ── Date helpers ─────────────────────────────────────────────────
+function today() {
+  const d = new Date();
+  return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
+}
+function pad(n) { return n < 10 ? '0'+n : n; }
+function monthOf(dateStr) { return dateStr.slice(3); } // MM.YYYY
+function currentMonth() {
+  const d = new Date();
+  return `${pad(d.getMonth()+1)}.${d.getFullYear()}`;
+}
+function monthName() {
+  const names = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const d = new Date();
+  return names[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+// ── Settings ─────────────────────────────────────────────────────
+function saveSettings() {
+  const s = { name: document.getElementById('setting-name').value, age: document.getElementById('setting-age').value };
+  save('settings', s);
+}
+function loadSettings() {
+  const s = load('settings', { name: '', age: 6 });
+  document.getElementById('setting-name').value = s.name || '';
+  document.getElementById('setting-age').value = s.age || 6;
+}
+
+// ── Dashboard ────────────────────────────────────────────────────
+function renderDashboard() {
+  const cm = currentMonth();
+  const mental = load('mental', []).filter(e => monthOf(e.date) === cm).length;
+  const physical = load('physical', []).filter(e => monthOf(e.date) === cm).length;
+  const books = load('books', []).filter(b => b.status === 'completed' && monthOf(b.date) === cm).length;
+  document.getElementById('dash-mental').textContent = mental;
+  document.getElementById('dash-physical').textContent = physical;
+  document.getElementById('dash-books').textContent = books;
+}
+
+// ── Mental ───────────────────────────────────────────────────────
+function addMental() {
+  const type = document.getElementById('mental-type').value;
+  const desc = document.getElementById('mental-desc').value.trim();
+  const ach = document.getElementById('mental-achievement').checked;
+  if (!desc) { alert('Введите описание занятия'); return; }
+  const entries = load('mental', []);
+  entries.unshift({ date: today(), activity: type, description: desc, achievement: ach });
+  save('mental', entries);
+  document.getElementById('mental-desc').value = '';
+  document.getElementById('mental-achievement').checked = false;
+  renderMental();
+}
+function renderMental() {
+  const entries = load('mental', []).slice(0, 10);
+  const el = document.getElementById('mental-list');
+  if (!entries.length) { el.innerHTML = '<div class="empty">Записей пока нет</div>'; return; }
+  el.innerHTML = entries.map((e, i) => `
+    <div class="entry">
+      <button class="entry-del" onclick="deleteMental(${i})">✕</button>
+      <div class="entry-top">
+        <span class="badge">${e.activity}</span>
+        ${e.achievement ? '<span class="badge achievement">⭐ Достижение</span>' : ''}
+        <span class="entry-date">${e.date}</span>
+      </div>
+      <div class="entry-desc">${e.description}</div>
+    </div>`).join('');
+}
+function deleteMental(i) {
+  const entries = load('mental', []);
+  entries.splice(i, 1);
+  save('mental', entries);
+  renderMental();
+}
+
+// ── Physical ─────────────────────────────────────────────────────
+function addPhysical() {
+  const sport = document.getElementById('sport-type').value;
+  const duration = document.getElementById('sport-duration').value;
+  const desc = document.getElementById('sport-desc').value.trim();
+  if (!desc) { alert('Введите описание тренировки'); return; }
+  const entries = load('physical', []);
+  entries.unshift({ date: today(), sport, duration: duration || '?', description: desc });
+  save('physical', entries);
+  document.getElementById('sport-desc').value = '';
+  document.getElementById('sport-duration').value = '';
+  renderPhysical();
+}
+function renderPhysical() {
+  const entries = load('physical', []).slice(0, 10);
+  const el = document.getElementById('physical-list');
+  if (!entries.length) { el.innerHTML = '<div class="empty">Тренировок пока нет</div>'; return; }
+  el.innerHTML = entries.map((e, i) => `
+    <div class="entry">
+      <button class="entry-del" onclick="deletePhysical(${i})">✕</button>
+      <div class="entry-top">
+        <span class="badge">${e.sport}</span>
+        <span class="badge">⏱ ${e.duration} мин</span>
+        <span class="entry-date">${e.date}</span>
+      </div>
+      <div class="entry-desc">${e.description}</div>
+    </div>`).join('');
+}
+function deletePhysical(i) {
+  const entries = load('physical', []);
+  entries.splice(i, 1);
+  save('physical', entries);
+  renderPhysical();
+}
+
+// ── Books ────────────────────────────────────────────────────────
+function addBook() {
+  const title = document.getElementById('book-title').value.trim();
+  const author = document.getElementById('book-author').value.trim();
+  const status = document.getElementById('book-status').value;
+  if (!title) { alert('Введите название книги'); return; }
+  const books = load('books', []);
+  books.unshift({ date: today(), title, author, status });
+  save('books', books);
+  document.getElementById('book-title').value = '';
+  document.getElementById('book-author').value = '';
+  renderBooks();
+}
+const statusInfo = {
+  reading: { icon: '📖', label: 'Читаю', cls: 'status-reading' },
+  completed: { icon: '✅', label: 'Прочитал', cls: 'status-completed' },
+  want: { icon: '🔖', label: 'Хочу прочитать', cls: 'status-want' }
+};
+function renderBooks() {
+  const books = load('books', []);
+  const el = document.getElementById('book-list');
+  if (!books.length) { el.innerHTML = '<div class="empty">Библиотека пуста</div>'; return; }
+  el.innerHTML = books.map((b, i) => {
+    const s = statusInfo[b.status] || statusInfo.want;
+    return `<div class="book-item">
+      <div class="book-status">${s.icon}</div>
+      <div class="book-info">
+        <div class="book-title">${b.title}</div>
+        <div class="book-author">${b.author || 'Автор не указан'}</div>
+      </div>
+      <span class="book-badge ${s.cls}">${s.label}</span>
+      <button class="entry-del" style="position:static;margin-left:6px" onclick="deleteBook(${i})">✕</button>
+    </div>`;
+  }).join('');
+}
+function deleteBook(i) {
+  const books = load('books', []);
+  books.splice(i, 1);
+  save('books', books);
+  renderBooks();
+}
+
+// ── Reports ──────────────────────────────────────────────────────
+function createReport() {
+  const cm = currentMonth();
+  const mental = load('mental', []).filter(e => monthOf(e.date) === cm);
+  const physical = load('physical', []).filter(e => monthOf(e.date) === cm);
+  const books = load('books', []).filter(b => b.status === 'completed' && monthOf(b.date) === cm);
+  const achievements = mental.filter(e => e.achievement).map(e => e.description);
+  const reports = load('reports', []);
+  const existing = reports.findIndex(r => r.month === monthName());
+  const report = {
+    month: monthName(), date: today(),
+    mental: mental.length, physical: physical.length,
+    books: books.length, achievements
+  };
+  if (existing >= 0) reports[existing] = report;
+  else reports.unshift(report);
+  save('reports', reports);
+  showTab('reports');
+  // switch tab visually
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-reports').classList.add('active');
+  document.querySelectorAll('.tab-btn')[5].classList.add('active');
+  renderReports();
+  alert('Отчёт за ' + monthName() + ' создан!');
+}
+function renderReports() {
+  const reports = load('reports', []);
+  const el = document.getElementById('reports-list');
+  if (!reports.length) { el.innerHTML = '<div class="empty">Отчётов пока нет. Создайте первый на панели управления.</div>'; return; }
+  el.innerHTML = reports.map(r => `
+    <div class="report-card">
+      <h3>📋 ${r.month}</h3>
+      <div class="report-stats">
+        <div class="report-stat">🧠 Умственных: <strong>${r.mental}</strong></div>
+        <div class="report-stat">💪 Тренировок: <strong>${r.physical}</strong></div>
+        <div class="report-stat">📚 Книг: <strong>${r.books}</strong></div>
+      </div>
+      ${r.achievements && r.achievements.length ? `<div style="font-size:0.82rem;color:#555"><strong>⭐ Достижения:</strong> ${r.achievements.join('; ')}</div>` : ''}
+      <div style="font-size:0.75rem;color:#aaa;margin-top:6px">Создан: ${r.date}</div>
+    </div>`).join('');
+}
+
+// ── Init ─────────────────────────────────────────────────────────
+loadSettings();
+renderDashboard();
+</script>
+</body>
+</html>
